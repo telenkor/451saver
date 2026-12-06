@@ -18,7 +18,7 @@ Clear-Host
 # Название и версия ПО
 # =========================
 
-$ABOUT = "451saver v3.7.1"
+$ABOUT = "451saver v3.7.2"
 
 # Меняем заголовок окна
 $Host.UI.RawUI.WindowTitle = $ABOUT
@@ -185,6 +185,11 @@ function invalid_input {
 # =========================
 # Функции общего назначения
 # =========================
+
+# Обновление yt-dlp
+function yt_dlp_upd {
+  & "$YT_DLP_FILE" -U 2>&1 | ForEach-Object { "      $_" }
+}
 
 # Соответствие кодов языка YouTube (BCP 47) -> MKV (ISO 639-2)
 function yt_to_mkv_lang {
@@ -1383,9 +1388,10 @@ function main_menu {
         info_color 6 "3. Batch of URLs (interrupt)"
         info_color 6 "4. Create URLs list"
         info_color 6 "5. Check Ru voice/sub"
-        info_color 6 "6. Quit"
+        info_color 6 "6. Update yt-dlp"
+        info_color 6 "7. Quit"
         Write-Host ""
-        info_color_bi 6 "Enter option number [" "$CYAN" "1-6" "$RED" "]:" "$CYAN"
+        info_color_bi 6 "Enter option number [" "$CYAN" "1-7" "$RED" "]:" "$CYAN"
         Write-Host -NoNewline "`e[6C"
         $choice = Read-Host
 
@@ -1410,9 +1416,20 @@ function main_menu {
             "6" {
                 logo
                 Write-Host ""
+                info_color 6 "Updating yt-dlp..." "$GREEN"
+                Write-Host ""
+                # Скрыть курсор
+                Write-Host -NoNewline "`e[?25l"
+                yt_dlp_upd
+                Write-Host ""
+                info_color 6 "Press Enter to SELECT MODE" "$CYAN"
+                $choice = Read-Host
+            }            
+            "7" {
+                logo
+                Write-Host ""
                 info_color 6 "Good bye..." $GREEN
                 Write-Host ""
-                info_color 6 "Press Enter to close this window..." "$CYAN"
                 # Скрыть курсор
                 Write-Host -NoNewline "`e[?25l"
                 Read-Host
@@ -1422,7 +1439,7 @@ function main_menu {
             }
             default {
                 Write-Host ""
-                error 6 "Enter a number from 1 to 6"
+                error 6 "Enter a number from 1 to 7"
                 press_enter_repeat
             }
         }
