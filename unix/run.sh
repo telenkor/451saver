@@ -7,7 +7,7 @@ touch ~/.hushlogin
 # Название и версия ПО
 # =========================
 
-ABOUT="451saver v3.7.1"
+ABOUT="451saver v3.7.2"
 
 # Меняем заголовок окна
 echo -ne "\033]0;$ABOUT\007"
@@ -207,6 +207,12 @@ invalid_input()
 # =========================
 # Функции общего назначения
 # =========================
+
+# Обновление yt-dlp
+yt_dlp_upd()
+{
+  "${YT_DLP_FILE}" -U
+}
 
 # Соответствие кодов языка YouTube (BCP 47) -> MKV (ISO 639-2)
 yt_to_mkv_lang()
@@ -1319,9 +1325,10 @@ main_menu()
     info_color 6 "3. Batch of URLs (interrupt)"
     info_color 6 "4. Create URLs list"
     info_color 6 "5. Check Ru voice/sub"
-    info_color 6 "6. Quit"
+    info_color 6 "6. Update yt-dlp"
+    info_color 6 "7. Quit"
     echo ""
-    info_color_bi 6 "Enter option number [" "$CYAN" "1-6" "$RED" "]:" "$CYAN"
+    info_color_bi 6 "Enter option number [" "$CYAN" "1-7" "$RED" "]:" "$CYAN"
     echo -n $'\033[6C'
     read -r choice
 
@@ -1346,19 +1353,29 @@ main_menu()
       ;;
     6)
       logo
+      echo ""
+      info_color 6 "Updating yt-dlp..." "$GREEN"
+      echo ""
+      # Скрыть курсор
+      printf "\033[?25l"
+      yt_dlp_upd 2>&1 | sed 's/^/\x1b[6C/'
+      echo ""
+      info_color 6 "Press Enter to SELECT MODE" "$CYAN"
+      read -r
+      ;;
+    7)
+      logo
       info_color 6 ""
       info_color 6 "Good bye..." "$GREEN"
       echo ""
-      info_color 6 "Press Enter to close this window..." "$CYAN"
       # Скрыть курсор
       printf "\033[?25l"
-      read -r
       printf "%12s" | tr ' ' '\n'
       exit 0
       ;;
     *)
       echo ""
-      error 6 "Enter a number from 1 to 6"
+      error 6 "Enter a number from 1 to 7"
       press_enter_repeat
       ;;
     esac
